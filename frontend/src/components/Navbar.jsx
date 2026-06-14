@@ -1,18 +1,33 @@
 import { useContext, useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
-import { ChevronDown, Moon, Sun, Calculator, TrendingUp, Lightbulb, Zap, Building2, CreditCard } from "lucide-react";
+import {
+  ChevronDown, Moon, Sun,
+  Calculator, TrendingUp, Lightbulb, Zap, Building2, CreditCard,
+  Receipt, FileText, Home as HomeIcon, MapPin, Tag, BarChart, Megaphone,
+} from "lucide-react";
 
 const TAX_ITEMS = [
-  { id: "tos", icon: Calculator, color: "#3b82f6", badge: "TOS", descKey: "tosDesc", labelKey: "tos" },
-  { id: "ppt", icon: TrendingUp, color: "#10b981", badge: "PPT", descKey: "pptDesc", labelKey: "ppt" },
-  { id: "plt", icon: Lightbulb, color: "#f59e0b", badge: "PLT", descKey: "pltDesc", labelKey: "plt" },
-  { id: "stp", icon: Zap, color: "#8b5cf6", badge: "STP", descKey: "stpDesc", labelKey: "stp" },
-  { id: "at", icon: Building2, color: "#ef4444", badge: "AT", descKey: "atDesc", labelKey: "at" },
-  { id: "wht", icon: CreditCard, color: "#06b6d4", badge: "WHT", descKey: "whtDesc", labelKey: "wht" },
+  { id: "tos",        icon: Calculator, color: "#3b82f6", badge: "TOS",       descKey: "tosDesc",        labelKey: "tos"          },
+  { id: "ppt",        icon: TrendingUp, color: "#10b981", badge: "PPT",       descKey: "pptDesc",        labelKey: "ppt"          },
+  { id: "plt",        icon: Lightbulb,  color: "#f59e0b", badge: "PLT",       descKey: "pltDesc",        labelKey: "plt"          },
+  { id: "stp",        icon: Zap,        color: "#8b5cf6", badge: "STP",       descKey: "stpDesc",        labelKey: "stp"          },
+  { id: "at",         icon: Building2,  color: "#ef4444", badge: "AT",        descKey: "atDesc",         labelKey: "at"           },
+  { id: "wht",        icon: CreditCard, color: "#06b6d4", badge: "WHT",       descKey: "whtDesc",        labelKey: "wht"          },
+  { id: "vat",        icon: Receipt,    color: "#0c0c82", badge: "VAT",       descKey: "vatDesc",        labelKey: "vat"          },
+  { id: "ati",        icon: Calculator, color: "#8b5cf6", badge: "ATI",       descKey: "atiDesc",        labelKey: "annualTax"    },
+  { id: "patent",     icon: FileText,   color: "#10b981", badge: "Patent",    descKey: "patentDesc",     labelKey: "patent"       },
+  { id: "property",   icon: HomeIcon,   color: "#ef4444", badge: "Property",  descKey: "propertyDesc",   labelKey: "property"     },
+  { id: "unusedland", icon: MapPin,     color: "#f59e0b", badge: "Land",      descKey: "unusedLandDesc", labelKey: "unusedLand"   },
+  { id: "stamp",      icon: Tag,        color: "#06b6d4", badge: "Stamp",     descKey: "stampDesc",      labelKey: "stamp"        },
+  { id: "cgt",        icon: BarChart,   color: "#0c0c82", badge: "CGT",       descKey: "cgtDesc",        labelKey: "capitalGains" },
+  { id: "publicity",  icon: Megaphone,  color: "#f59e0b", badge: "Publicity", descKey: "publicityDesc",  labelKey: "publicity"    },
 ];
 
-export default function Navbar({ activePage, setActivePage }) {
+export default function Navbar() {
   const { dark, setDark, lang, setLang, currency, setCurrency, tr } = useContext(AppContext);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [dropOpen, setDropOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const dropRef = useRef(null);
@@ -25,11 +40,19 @@ export default function Navbar({ activePage, setActivePage }) {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  // Close menus on route change
+  useEffect(() => {
+    setMobileOpen(false);
+    setDropOpen(false);
+  }, [pathname]);
+
   const handleSelect = (id) => {
-    setActivePage(id);
+    navigate(`/${id}`);
     setDropOpen(false);
     setMobileOpen(false);
   };
+
+  const isActive = (id) => pathname === `/${id}`;
 
   return (
     <>
@@ -42,7 +65,7 @@ export default function Navbar({ activePage, setActivePage }) {
 
           {/* Logo */}
           <button
-            onClick={() => setActivePage("home")}
+            onClick={() => navigate("/")}
             className="flex items-center gap-2.5 group"
           >
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/30 group-hover:scale-105 transition-transform">
@@ -70,29 +93,29 @@ export default function Navbar({ activePage, setActivePage }) {
                 <ChevronDown size={14} className={`transition-transform duration-200 ${dropOpen ? "rotate-180" : ""}`} />
               </button>
 
-              {/* Mega Dropdown */}
+              {/* Mega Dropdown — 2-col grid, scrollable */}
               {dropOpen && (
-                <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[680px] rounded-2xl shadow-2xl border overflow-hidden z-50
+                <div className={`absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[720px] rounded-2xl shadow-2xl border overflow-hidden z-50
                   ${dark ? "bg-gray-900 border-gray-700" : "bg-white border-gray-100"}`}>
 
                   {/* Header */}
                   <div className={`px-6 py-4 border-b ${dark ? "border-gray-800" : "border-gray-100"}`}>
                     <p className={`text-xs font-bold uppercase tracking-widest ${dark ? "text-gray-500" : "text-gray-400"}`}>
-                      Cambodia Tax Calculators — GDT 2026
+                      {tr("navDropdownHeader")}
                     </p>
                   </div>
 
-                  {/* Grid of all 6 tax types */}
-                  <div className="grid grid-cols-2 p-3 gap-1">
+                  {/* Grid */}
+                  <div className="grid grid-cols-2 p-3 gap-1 max-h-[420px] overflow-y-auto">
                     {TAX_ITEMS.map((item) => {
                       const Icon = item.icon;
-                      const isActive = activePage === item.id;
+                      const active = isActive(item.id);
                       return (
                         <button
                           key={item.id}
                           onClick={() => handleSelect(item.id)}
                           className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all duration-150 group
-                            ${isActive
+                            ${active
                               ? dark ? "bg-gray-800" : "bg-gray-50"
                               : dark ? "hover:bg-gray-800" : "hover:bg-gray-50"
                             }`}
@@ -123,7 +146,7 @@ export default function Navbar({ activePage, setActivePage }) {
                   {/* Footer */}
                   <div className={`px-6 py-3 border-t ${dark ? "border-gray-800 bg-gray-900/50" : "border-gray-100 bg-gray-50/50"}`}>
                     <p className={`text-xs ${dark ? "text-gray-600" : "text-gray-400"}`}>
-                      Monthly filing deadline: <span className="font-semibold">20th</span> of following month · E-filing: <span className="font-semibold">25th</span>
+                      {tr("navDeadlineNote")}
                     </p>
                   </div>
                 </div>
@@ -193,7 +216,7 @@ export default function Navbar({ activePage, setActivePage }) {
         {/* Mobile Menu */}
         {mobileOpen && (
           <div className={`md:hidden border-t ${dark ? "bg-gray-950 border-gray-800" : "bg-white border-gray-100"}`}>
-            <div className="p-4 space-y-1">
+            <div className="p-4 space-y-1 max-h-[70vh] overflow-y-auto">
               {TAX_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -201,15 +224,22 @@ export default function Navbar({ activePage, setActivePage }) {
                     key={item.id}
                     onClick={() => handleSelect(item.id)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-colors
-                      ${dark ? "hover:bg-gray-800" : "hover:bg-gray-50"}`}
+                      ${isActive(item.id)
+                        ? dark ? "bg-gray-800" : "bg-gray-50"
+                        : dark ? "hover:bg-gray-800" : "hover:bg-gray-50"
+                      }`}
                   >
                     <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
                       style={{ backgroundColor: item.color + "20" }}>
                       <Icon size={15} style={{ color: item.color }} />
                     </div>
-                    <span className={`text-sm font-semibold ${dark ? "text-white" : "text-gray-800"}`}>{tr(item.labelKey)}</span>
+                    <span className={`text-sm font-semibold ${dark ? "text-white" : "text-gray-800"}`}>
+                      {tr(item.labelKey)}
+                    </span>
                     <span className="ml-auto text-xs font-mono font-bold px-1.5 py-0.5 rounded"
-                      style={{ backgroundColor: item.color + "20", color: item.color }}>{item.badge}</span>
+                      style={{ backgroundColor: item.color + "20", color: item.color }}>
+                      {item.badge}
+                    </span>
                   </button>
                 );
               })}
@@ -218,7 +248,11 @@ export default function Navbar({ activePage, setActivePage }) {
               <div className={`flex items-center rounded-full p-0.5 ${dark ? "bg-gray-800" : "bg-gray-100"}`}>
                 {["en", "kh"].map((l) => (
                   <button key={l} onClick={() => setLang(l)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${lang === l ? dark ? "bg-white text-gray-900" : "bg-white text-gray-900 shadow-sm" : dark ? "text-gray-400" : "text-gray-500"}`}>
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all
+                      ${lang === l
+                        ? dark ? "bg-white text-gray-900" : "bg-white text-gray-900 shadow-sm"
+                        : dark ? "text-gray-400" : "text-gray-500"
+                      }`}>
                     {l === "en" ? "EN" : "ខ្មែរ"}
                   </button>
                 ))}
@@ -226,19 +260,22 @@ export default function Navbar({ activePage, setActivePage }) {
               <div className={`flex items-center rounded-full p-0.5 ${dark ? "bg-gray-800" : "bg-gray-100"}`}>
                 {["KHR", "USD"].map((c) => (
                   <button key={c} onClick={() => setCurrency(c)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${currency === c ? "bg-rose-500 text-white" : dark ? "text-gray-400" : "text-gray-500"}`}>
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all
+                      ${currency === c ? "bg-rose-500 text-white" : dark ? "text-gray-400" : "text-gray-500"}`}>
                     {c === "KHR" ? "៛ KHR" : "$ USD"}
                   </button>
                 ))}
               </div>
               <button onClick={() => setDark(!dark)}
-                className={`w-9 h-9 rounded-full flex items-center justify-center ${dark ? "bg-gray-800 text-amber-400" : "bg-gray-100 text-gray-600"}`}>
+                className={`w-9 h-9 rounded-full flex items-center justify-center
+                  ${dark ? "bg-gray-800 text-amber-400" : "bg-gray-100 text-gray-600"}`}>
                 {dark ? <Sun size={15} /> : <Moon size={15} />}
               </button>
             </div>
           </div>
         )}
       </nav>
+
       {/* Spacer */}
       <div className="h-16" />
     </>
